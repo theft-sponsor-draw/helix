@@ -1,0 +1,7 @@
+[language-server.rust-analyzer.config]
+workspace.symbol.search.limit = 1048576
+cargo.targetDir = true
+# cargo.targetDir = "target/helix-analyzer"
+
+[language-server.rust-analyzer]
+environment = { RA_LOG = "error" }
