@@ -1,0 +1,51 @@
+theme = "anubis"
+# theme = "ao"
+# theme = "darcula"
+# theme = "base16_terminal"
+
+[keys.insert]
+"A-j" = "open_below"
+"A-J" = "open_above"
+
+[keys.normal]
+"C-j" = ["insert_mode", "insert_newline", "normal_mode"]
+b = "move_prev_sub_word_start"
+B = "move_prev_word_start"
+e = "move_next_sub_word_end"
+E = "move_next_word_end"
+w = "move_next_word_start"
+W = "move_prev_word_end"
+
+[keys.select]
+b = "extend_prev_sub_word_start"
+B = "extend_prev_word_start"
+e = "extend_next_sub_word_end"
+E = "extend_next_word_end"
+w = "extend_next_word_start"
+W = "extend_prev_word_end"
+
+[editor]
+# mouse = false
+# line-number = "relative"
+
+[editor.cursor-shape]
+# insert = "bar"
+# normal = "block"
+# select = "underline"
+
+[editor.file-picker]
+hidden = false
+
+[editor.lsp]
+display-inlay-hints = true
+
+# [editor.auto-save]
+# after-delay.enable = true
+# after-delay.timeout = 750
+
+# [editor.statusline]
+# [editor.statusline]
+# center = ["file-name", "syntax-tree-path"]
+# left = ["mode", "spinner"]
+# center = ["file-name"]
+# right = ["diagnostics", "selections", "position", "file-type"]
