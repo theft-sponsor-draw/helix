@@ -628,12 +628,27 @@ fn find_parent_start<'tree>(node: &Node<'tree>) -> Option<Node<'tree>> {
     Some(node.into_owned())
 }
 
+fn find_parent_end<'tree>(node: &Node<'tree>) -> Option<Node<'tree>> {
+    let end = node.end_byte();
+    let mut node = Cow::Borrowed(node);
+
+    while node.end_byte() <= end || !node.is_named() {
+        node = Cow::Owned(node.parent()?);
+    }
+
+    Some(node.into_owned())
+}
+
+/// Moves to the start or end of the node at the selection, or of its parent
+/// if already there. Moving forward lands on the node's last char, or one
+/// past it with `past_end` (insert mode, so typing continues after the node).
 pub fn move_parent_node_end(
     syntax: &Syntax,
     text: RopeSlice,
     selection: Selection,
     dir: Direction,
     movement: Movement,
+    past_end: bool,
 ) -> Selection {
     selection.transform(|range| {
         let start_from = text.char_to_byte(range.from()) as u32;
@@ -652,10 +667,28 @@ pub fn move_parent_node_end(
         };
 
         let mut end_head = match dir {
-            // moving forward, we always want to move one past the end of the
-            // current node, so use the end byte of the current node, which is an exclusive
-            // end of the range
-            Direction::Forward => text.byte_to_char(node.end_byte() as usize),
+            // moving forward past the end, we always want to move one past the
+            // end of the current node, so use the end byte of the current node,
+            // which is an exclusive end of the range
+            Direction::Forward if past_end => text.byte_to_char(node.end_byte() as usize),
+
+            // moving forward, we want the cursor to land on the last char of
+            // the current node, or if it is already on it, to traverse up to
+            // the parent
+            Direction::Forward => {
+                let last_char = |node: &Node| {
+                    prev_grapheme_boundary(text, text.byte_to_char(node.end_byte() as usize))
+                };
+                let end_head = last_char(&node);
+
+                // if we're already on the end, look up to the parent
+                if end_head == range.cursor(text) {
+                    node = find_parent_end(&node).unwrap_or(node);
+                    last_char(&node)
+                } else {
+                    end_head
+                }
+            }
 
             // moving backward, we want the cursor to land on the start char of
             // the current node, or if it is already at the start of a node, to traverse up to

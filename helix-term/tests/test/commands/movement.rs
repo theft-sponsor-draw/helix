@@ -3,8 +3,30 @@ use super::*;
 #[tokio::test(flavor = "multi_thread")]
 async fn test_move_parent_node_end() -> anyhow::Result<()> {
     let tests = vec![
-        // single cursor stays single cursor, first goes to end of current
-        // node, then parent
+        // single cursor stays single cursor, first goes to the last char of
+        // the current node
+        (
+            indoc! {r##"
+                fn foo() {
+                    let result = if true {
+                        "yes"
+                    } else {
+                        "n#[o|]#"
+                    };
+                }
+            "##},
+            "<A-e>",
+            indoc! {r##"
+                fn foo() {
+                    let result = if true {
+                        "yes"
+                    } else {
+                        "no#["|]#
+                    };
+                }
+            "##},
+        ),
+        // already on the last char of the node, so goes to the parent's
         (
             indoc! {r##"
                 fn foo() {
@@ -12,40 +34,19 @@ async fn test_move_parent_node_end() -> anyhow::Result<()> {
                         "yes"
                     } else {
                         "no#["|]#
-                    }
+                    };
                 }
             "##},
             "<A-e>",
-            indoc! {"\
+            indoc! {r##"
                 fn foo() {
                     let result = if true {
-                        \"yes\"
+                        "yes"
                     } else {
-                        \"no\"#[\n|]#
-                    }
+                        "no"
+                    #[}|]#;
                 }
-            "},
-        ),
-        (
-            indoc! {"\
-                fn foo() {
-                    let result = if true {
-                        \"yes\"
-                    } else {
-                        \"no\"#[\n|]#
-                    }
-                }
-            "},
-            "<A-e>",
-            indoc! {"\
-                fn foo() {
-                    let result = if true {
-                        \"yes\"
-                    } else {
-                        \"no\"
-                    }#[\n|]#
-                }
-            "},
+            "##},
         ),
         // select mode extends
         (
@@ -54,20 +55,71 @@ async fn test_move_parent_node_end() -> anyhow::Result<()> {
                     let result = if true {
                         "yes"
                     } else {
-                        #["no"|]#
-                    }
+                        #["|]#no"
+                    };
                 }
             "##},
             "v<A-e><A-e>",
-            indoc! {"\
+            indoc! {r##"
                 fn foo() {
                     let result = if true {
-                        \"yes\"
+                        "yes"
                     } else {
-                        #[\"no\"
-                    }\n|]#
+                        #["no"
+                    }|]#;
                 }
-            "},
+            "##},
+        ),
+    ];
+
+    for test in tests {
+        test_with_config(AppBuilder::new().with_file("foo.rs", None), test).await?;
+    }
+
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn test_parent_node_end_and_start_are_inverses() -> anyhow::Result<()> {
+    let tests = vec![
+        (
+            indoc! {r##"
+                fn foo() {
+                    let result = max#[(|]#1, 2);
+                }
+            "##},
+            "<A-e>",
+            indoc! {r##"
+                fn foo() {
+                    let result = max(1, 2#[)|]#;
+                }
+            "##},
+        ),
+        (
+            indoc! {r##"
+                fn foo() {
+                    let result = max#[(|]#1, 2);
+                }
+            "##},
+            "<A-e><A-b>",
+            indoc! {r##"
+                fn foo() {
+                    let result = max#[(|]#1, 2);
+                }
+            "##},
+        ),
+        (
+            indoc! {r##"
+                fn foo() {
+                    let result = "ye#["|]#;
+                }
+            "##},
+            "<A-b><A-e>",
+            indoc! {r##"
+                fn foo() {
+                    let result = "ye#["|]#;
+                }
+            "##},
         ),
     ];
 

@@ -5862,6 +5862,7 @@ fn move_node_bound_impl(cx: &mut Context, dir: Direction, movement: Movement) {
                 current_selection.clone(),
                 dir,
                 movement,
+                editor.mode == Mode::Insert,
             );
 
             doc.set_selection(view.id, selection);
