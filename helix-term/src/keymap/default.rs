@@ -393,6 +393,7 @@ pub fn default() -> HashMap<Mode, KeyTrie> {
         "C-d" | "del" => delete_char_forward,
         "C-j" | "ret" => insert_newline,
         "tab" => smart_tab,
+        "C-o" => smart_tab_reverse,
         "S-tab" => insert_tab,
 
         "up" => move_visual_line_up,

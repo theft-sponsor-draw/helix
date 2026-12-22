@@ -170,6 +170,7 @@
 | `extend_to_line_end_newline` | Extend to line end |  |
 | `signature_help` | Show signature help |  |
 | `smart_tab` | Insert tab if all cursors have all whitespace to their left; otherwise, run a separate command. | insert: `` <tab> `` |
+| `smart_tab_reverse` | Goto previous snippet placeholder if a snippet is active; otherwise, move to beginning of the parent node | insert: `` <C-o> `` |
 | `insert_tab` | Insert tab char | insert: `` <S-tab> `` |
 | `insert_newline` | Insert newline char | insert: `` <C-j> ``, `` <ret> `` |
 | `insert_char_interactive` | Insert an interactively-chosen char |  |

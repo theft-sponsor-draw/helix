@@ -475,6 +475,7 @@ impl MappableCommand {
         extend_to_line_end_newline, "Extend to line end",
         signature_help, "Show signature help",
         smart_tab, "Insert tab if all cursors have all whitespace to their left; otherwise, run a separate command.",
+        smart_tab_reverse, "Goto previous snippet placeholder if a snippet is active; otherwise, move to beginning of the parent node",
         insert_tab, "Insert tab char",
         insert_newline, "Insert newline char",
         insert_char_interactive, "Insert an interactively-chosen char",
@@ -4416,6 +4417,15 @@ pub mod insert {
         }
 
         insert_tab(cx);
+    }
+
+    pub fn smart_tab_reverse(cx: &mut Context) {
+        let (_, doc) = current_ref!(cx.editor);
+        if doc.active_snippet.is_some() {
+            goto_prev_tabstop(cx);
+        } else {
+            move_parent_node_start(cx);
+        }
     }
 
     pub fn insert_tab(cx: &mut Context) {

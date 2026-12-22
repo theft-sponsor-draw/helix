@@ -251,6 +251,30 @@ async fn test_move_parent_node_start() -> anyhow::Result<()> {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn test_smart_tab_reverse_move_parent_node_start() -> anyhow::Result<()> {
+    // first goes to the start of the current node, then climbs a parent per press
+    let tests = [
+        ("i<C-o>", "let result = max(alpha, #[|b]#eta);"),
+        ("i<C-o><C-o>", "let result = max#[|(]#alpha, beta);"),
+        ("i<C-o><C-o><C-o>", "let result = #[|m]#ax(alpha, beta);"),
+    ];
+
+    for (keys, expected) in tests {
+        test_with_config(
+            AppBuilder::new().with_file("foo.rs", None),
+            (
+                "fn foo() {\n    let result = max(alpha, be#[t|]#a);\n}\n",
+                keys,
+                format!("fn foo() {{\n    {expected}\n}}\n"),
+            ),
+        )
+        .await?;
+    }
+
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn test_smart_tab_move_parent_node_end() -> anyhow::Result<()> {
     let tests = vec![
         // single cursor stays single cursor, first goes to end of current

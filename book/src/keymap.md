@@ -414,6 +414,7 @@ escaping from insert mode to normal mode.
 | `Ctrl-d`, `Delete`                          | Delete next char            | `delete_char_forward`    |
 | `Ctrl-j`, `Enter`                           | Insert new line             | `insert_newline`         |
 | `Tab`                                       | [Smart tab] (configurable)  | `smart_tab`              |
+| `Ctrl-o`                                    | Smart tab, backwards        | `smart_tab_reverse`      |
 | `Shift-Tab`                                 | Insert tab                  | `insert_tab`             |
 
 [Smart tab]: ./editor.md#editorsmart-tab-section
