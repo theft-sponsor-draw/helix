@@ -6,7 +6,13 @@ theme = "anubis"
 [keys.insert]
 "A-j" = "open_below"
 "A-J" = "open_above"
-"C-o" = "move_parent_node_start"
+"C-f" = "move_char_right"
+"C-b" = "move_char_left"
+"C-a" = "goto_line_start"
+"C-e" = "goto_line_end_newline"
+"A-b" = ["move_prev_sub_word_start", "collapse_selection"]
+# One step back first: from a word's last char, the motion alone skips to the next word.
+"A-f" = ["move_char_left", "move_next_sub_word_end", "move_char_right"]
 
 [keys.normal]
 "C-j" = ["insert_mode", "insert_newline", "normal_mode"]
